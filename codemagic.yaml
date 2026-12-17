@@ -14,8 +14,18 @@
 #      APP_STORE_CONNECT_KEY_IDENTIFIER y CERTIFICATE_PRIVATE_KEY
 #      (llave privada del certificado, generada por Muse), todas en el
 #      grupo «ios_signing» vía la API de Codemagic.
-#   3. Falta solo APP_STORE_CONNECT_ISSUER_ID en el mismo grupo (el
-#      Issuer ID de App Store Connect) para poder compilar.
+#   3. APP_STORE_CONNECT_ISSUER_ID también quedó guardado en el grupo
+#      «ios_signing» el 2026-12-16 por la noche.
+#   4. Segunda compilación (2026-12-16, id 6b235060c30698f5713bc923):
+#      falló en «cap add ios» porque faltaba TypeScript para leer
+#      capacitor.config.ts. Corregido el 2026-12-16 por la noche:
+#      typescript agregado a devDependencies (+ package-lock.json),
+#      build-ipa usa el .xcworkspace (CocoaPods), ícono real de la app
+#      y número de compilación único por corrida ($BUILD_NUMBER).
+#      Verificado localmente: npm ci + cap add ios + cap sync ios OK.
+#      Subido a GitHub el 2026-12-17 por el conector oficial de GitHub
+#      de Muse (autorización de Joseph con su cuenta josejaimes77, sin
+#      token personal); la compilación se volvió a correr ese día.
 #
 # Este archivo NO contiene secretos: las llaves viven solo en Codemagic.
 # Plan gratuito de Codemagic: 500 min de Mac/mes; esta compilación tarda
@@ -43,11 +53,19 @@ workflows:
     scripts:
       - name: Instalar dependencias
         script: |
-          npm install
+          npm ci
       - name: Agregar plataforma iOS y sincronizar Capacitor
         script: |
           npx cap add ios || true
           npx cap sync ios
+          # Ícono real de la app (sin esto queda el de Capacitor). Viaja en
+          # el repo como texto base64 (assets/icon-1024.png.b64) porque la
+          # subida a GitHub es de archivos de texto; aquí se reconstruye.
+          base64 -D -i assets/icon-1024.png.b64 \
+            -o ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          # Número de compilación único por corrida: TestFlight rechaza
+          # subir dos veces el mismo número.
+          cd ios/App && agvtool new-version -all "$BUILD_NUMBER"
       - name: Configurar firma (Codemagic + llave ASC)
         script: |
           keychain initialize
@@ -60,7 +78,7 @@ workflows:
       - name: Compilar el .ipa
         script: |
           xcode-project build-ipa \
-            --project "ios/App/App.xcodeproj" \
+            --workspace "ios/App/App.xcworkspace" \
             --scheme "App"
     artifacts:
       - build/ios/ipa/*.ipa

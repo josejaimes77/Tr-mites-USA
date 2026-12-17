@@ -1,1 +1,23 @@
-{"dependencies":{"@capacitor/core":"^6.1.2","@capacitor/haptics":"^6.0.0","@capacitor/ios":"^6.1.2","@capacitor/local-notifications":"^6.1.0","@capacitor/network":"^6.0.2","@capacitor/share":"^6.0.2"},"description":"Trámites USA — guía en español (e inglés) de trámites en EE. UU. App propia reconstruida fuera de Muse para empaquetarse con Capacitor.","devDependencies":{"@capacitor/cli":"^6.1.2"},"name":"tramites-usa","private":true,"scripts":{"cap:ios":"cap open ios","cap:sync":"cap sync","serve:www":"bunx serve www -l 4173"},"version":"1.0.0"}
+{
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/ios": "^6.1.2",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor/network": "^6.0.2",
+    "@capacitor/share": "^6.0.2"
+  },
+  "description": "Trámites USA — guía en español (e inglés) de trámites en EE. UU. App propia reconstruida fuera de Muse para empaquetarse con Capacitor.",
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "typescript": "^5.9.3"
+  },
+  "name": "tramites-usa",
+  "private": true,
+  "scripts": {
+    "cap:ios": "cap open ios",
+    "cap:sync": "cap sync",
+    "serve:www": "bunx serve www -l 4173"
+  },
+  "version": "1.0.0"
+}
