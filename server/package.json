@@ -1,0 +1,1 @@
+{"description":"Servidor propio de Trámites USA: reemplaza las 13 acciones del artefacto de Muse (progreso, casos, calificaciones, buscadores y «Mi carta»). Sin dependencias: Bun + SQLite.","name":"tramites-usa-server","private":true,"scripts":{"dev":"bun --watch run src/index.ts","start":"bun run src/index.ts"},"type":"module","version":"1.0.0"}

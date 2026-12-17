@@ -1,0 +1,68 @@
+# codemagic.yaml — BORRADOR para compilar «Trámites USA» (iOS) en Codemagic
+# y subir el .ipa a App Store Connect (ficha existente: app 6847919674,
+# Bundle ID com.jaimes.tramitesusa).
+#
+# ESTADO (actualizado 2026-12-16): la llave YA está creada y subida.
+#   1. Joseph creó la llave en App Store Connect el 2026-12-16 (nombre
+#      «Codemagic», rol Desarrollador) y descargó el .p8 a su iPhone.
+#   2. La subió a Codemagic (Developer Portal → Manage keys) con el nombre
+#      de integración «Codemagic» — ese es el nombre EXACTO que referencia
+#      `integrations.app_store_connect` abajo. NO renombrar la integración
+#      sin cambiar este archivo.
+#   3. Si la firma o la subida fallan por permisos del rol Desarrollador,
+#      habrá que crear OTRA llave con rol «App Manager» (las llaves no se
+#      pueden modificar) y registrarla en Codemagic con el mismo nombre.
+#
+# Este archivo NO contiene secretos: la llave vive solo en Codemagic.
+# Plan gratuito de Codemagic: 500 min de Mac/mes; esta compilación tarda
+# ~10–20 min. Sin costo nuevo esperado.
+
+workflows:
+  ios-release:
+    name: Trámites USA — iOS Release
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    integrations:
+      # Nombre de la integración de App Store Connect registrada en Codemagic
+      # con la llave .p8 de Joseph (registrada el 2026-12-16 como «Codemagic»).
+      app_store_connect: Codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.jaimes.tramitesusa
+      vars:
+        APP_STORE_APPLE_ID: "6847919674" # Apple ID de la ficha (no el correo)
+        BUNDLE_ID: "com.jaimes.tramitesusa"
+      node: 20
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Instalar dependencias
+        script: |
+          npm install
+      - name: Agregar plataforma iOS y sincronizar Capacitor
+        script: |
+          npx cap add ios || true
+          npx cap sync ios
+      - name: Configurar firma automática (Codemagic + llave ASC)
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Compilar el .ipa
+        script: |
+          xcode-project build-ipa \
+            --project "ios/App/App.xcodeproj" \
+            --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        # Sube el paquete a la ficha; NO envía a revisión.
+        # El envío a revisión lo aprueba Joseph (su regla de siempre).
+        submit_to_app_store: false
+        submit_to_testflight: true

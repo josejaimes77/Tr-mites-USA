@@ -1,0 +1,99 @@
+/* Trámites USA — tema tomado de la app original (inspección 2026-12-16):
+   primario #0B5563, fondo #F1F6F4, superficie #FFFFFF, tinta #16302E,
+   suave #4E6B67, ámbar #B45309 (avisos/fechas), verde #15803D (gratis/hecho),
+   rojo #B3261E (solo alertas). Letra grande 18px, botones enormes.
+   Fuente: pila del sistema (la original usa Atkinson Hyperlegible; se puede
+   empaquetar la fuente en assets/fonts en una fase posterior para no cargar
+   nada remoto — requisito del empaquetado 4.2). */
+:root {
+  --primario: #0b5563;
+  --fondo: #f1f6f4;
+  --superficie: #ffffff;
+  --tinta: #16302e;
+  --suave: #4e6b67;
+  --ambar: #b45309;
+  --verde: #15803d;
+  --rojo: #b3261e;
+  --borde: #d7e3df;
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: "Atkinson Hyperlegible", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+}
+#app { max-width: 42rem; margin: 0 auto; padding: 0 1rem 3rem; }
+header.app-head { text-align: center; padding: 1.2rem 0 0.4rem; }
+header.app-head img { width: 84px; height: 84px; border-radius: 20px; }
+header.app-head h1 { margin: 0.3rem 0 0; font-size: 1.7rem; color: var(--primario); }
+.lang-switch { display: flex; gap: 0.5rem; justify-content: center; margin: 0.6rem 0; }
+.lang-switch button, .tabs button {
+  font-size: 1rem; padding: 0.55rem 1.1rem; border-radius: 999px;
+  border: 2px solid var(--primario); background: var(--superficie); color: var(--primario);
+}
+.lang-switch button[aria-pressed="true"], .tabs button[aria-pressed="true"] {
+  background: var(--primario); color: #fff;
+}
+.tabs { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin: 0.4rem 0 1rem; }
+.card {
+  display: block; width: 100%; text-align: left; background: var(--superficie);
+  border: 1px solid var(--borde); border-radius: 18px; padding: 1rem 1.1rem;
+  margin: 0 0 0.8rem; font-size: 1.05rem; color: var(--tinta); cursor: pointer;
+  box-shadow: 0 1px 3px rgba(22,48,46,.06);
+}
+.card h3 { margin: 0 0 0.25rem; font-size: 1.2rem; color: var(--primario); }
+.card p { margin: 0.15rem 0; }
+.costo { font-weight: 700; }
+.costo .gratis { color: var(--verde); }
+.avance { color: var(--suave); font-size: 0.95rem; }
+.panel {
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: 18px;
+  padding: 1rem 1.1rem; margin: 0 0 1rem;
+}
+.panel h2 { color: var(--primario); margin-top: 0; }
+.hero-costo { font-size: 1.5rem; font-weight: 800; color: var(--primario); }
+.btn {
+  display: inline-block; font-size: 1.1rem; font-weight: 700; border: none; cursor: pointer;
+  border-radius: 999px; padding: 0.85rem 1.6rem; background: var(--primario); color: #fff;
+  margin: 0.3rem 0.3rem 0.3rem 0; text-decoration: none; text-align: center;
+}
+.btn.secundario { background: var(--superficie); color: var(--primario); border: 2px solid var(--primario); }
+.btn.verde { background: var(--verde); }
+.btn.whatsapp { background: #25d366; color: #07301b; }
+.btn.messenger { background: #0084ff; }
+.btn:disabled { opacity: .55; }
+.backbar { position: sticky; top: 0; z-index: 20; background: var(--fondo); padding: 0.6rem 0; }
+.backbtn {
+  font-size: 1.15rem; font-weight: 700; border-radius: 999px; border: none; cursor: pointer;
+  background: var(--primario); color: #fff; padding: 0.8rem 1.5rem;
+}
+.backbtn .flecha { font-size: 1.6rem; vertical-align: -0.2rem; margin-right: 0.3rem; }
+.escuchar { margin-bottom: 0.6rem; }
+label.check, label.campo { display: block; margin: 0.55rem 0; font-size: 1.05rem; }
+label.check input { width: 1.5rem; height: 1.5rem; vertical-align: -0.3rem; margin-right: 0.5rem; accent-color: var(--primario); }
+input[type="text"], input[type="number"], input[type="date"], textarea, select {
+  width: 100%; font-size: 1.05rem; padding: 0.7rem; border: 2px solid var(--borde);
+  border-radius: 12px; background: #fff; color: var(--tinta); margin-top: 0.25rem;
+}
+.aviso { border-left: 6px solid var(--ambar); background: #fdf6ec; padding: 0.7rem 0.9rem; border-radius: 10px; margin: 0.7rem 0; }
+.alerta { border-left: 6px solid var(--rojo); background: #fdecea; padding: 0.7rem 0.9rem; border-radius: 10px; margin: 0.7rem 0; }
+.ok { color: var(--verde); font-weight: 700; }
+.estrellas { font-size: 2.2rem; line-height: 1; }
+.estrellas button { background: none; border: none; font-size: 2.2rem; cursor: pointer; color: #c9d4d1; padding: 0 0.15rem; }
+.estrellas button.on { color: #f59e0b; }
+dialog#compartir { border: none; border-radius: 22px; max-width: 26rem; width: calc(100% - 2rem); padding: 1.4rem; }
+dialog#compartir::backdrop { background: rgba(11, 60, 66, .55); }
+dialog#compartir h2 { color: var(--primario); margin-top: 0; }
+dialog#compartir .cerrar { position: absolute; top: 0.5rem; right: 0.9rem; background: none; border: none; font-size: 1.6rem; cursor: pointer; }
+.sin-conexion { display: none; background: var(--ambar); color: #fff; font-weight: 700; text-align: center; padding: 0.5rem; border-radius: 10px; margin: 0.5rem 0; }
+body.offline .sin-conexion { display: block; }
+.pasos { padding-left: 1.3rem; }
+.pasos li { margin: 0.45rem 0; }
+.fuente { font-size: 0.95rem; color: var(--suave); }
+.urg-alta { color: var(--rojo); font-weight: 700; }
+.urg-media { color: var(--ambar); font-weight: 700; }
+.urg-baja { color: var(--suave); font-weight: 700; }
+footer.app-foot { text-align: center; color: var(--suave); font-size: 0.9rem; padding: 1rem 0; }
