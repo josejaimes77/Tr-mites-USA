@@ -2,22 +2,22 @@
 # y subir el .ipa a App Store Connect (ficha existente: app 6847919674,
 # Bundle ID com.jaimes.tramitesusa).
 #
-# ESTADO (actualizado 2026-12-16): la llave YA está creada y subida.
-#   1. Joseph creó la llave en App Store Connect el 2026-12-16 (nombre
-#      «Codemagic», rol Desarrollador) y descargó el .p8 a su iPhone.
-#   2. La subió a Codemagic (Developer Portal → Manage keys) con el nombre
-#      de integración «Codemagic» — ese es el nombre EXACTO que referencia
-#      `integrations.app_store_connect` abajo. NO renombrar la integración
-#      sin cambiar este archivo.
-#   3. CONFIRMADO el 2026-12-16 (primera compilación): la llave con rol
-#      Desarrollador NO puede crear el certificado de distribución ni el
-#      perfil («No matching profiles found»). Hace falta OTRA llave con
-#      rol «Admin» (las llaves no se pueden modificar), registrada en
-#      Codemagic con el mismo nombre «Codemagic», y la variable segura
-#      CERTIFICATE_PRIVATE_KEY en el grupo «ios_signing» de Codemagic
-#      (sin esa llave privada, --create no puede crear el certificado).
+# ESTADO (actualizado 2026-12-16, noche): autenticación por VARIABLES
+# SEGURAS de Codemagic (grupo «ios_signing»), sin integración de interfaz.
+#   1. Primera llave (rol Desarrollador, subida a la integración
+#      «Codemagic» de la interfaz): CONFIRMADO en la primera compilación
+#      que NO puede crear el certificado ni el perfil de distribución
+#      («No matching profiles found»). Ya no se referencia en este archivo.
+#   2. Segunda llave con rol «Admin» creada el 2026-12-16 (Key ID
+#      L4LNXD6222); Joseph envió el .p8 por el chat y Muse lo guardó como
+#      variable segura APP_STORE_CONNECT_PRIVATE_KEY, junto con
+#      APP_STORE_CONNECT_KEY_IDENTIFIER y CERTIFICATE_PRIVATE_KEY
+#      (llave privada del certificado, generada por Muse), todas en el
+#      grupo «ios_signing» vía la API de Codemagic.
+#   3. Falta solo APP_STORE_CONNECT_ISSUER_ID en el mismo grupo (el
+#      Issuer ID de App Store Connect) para poder compilar.
 #
-# Este archivo NO contiene secretos: la llave vive solo en Codemagic.
+# Este archivo NO contiene secretos: las llaves viven solo en Codemagic.
 # Plan gratuito de Codemagic: 500 min de Mac/mes; esta compilación tarda
 # ~10–20 min. Sin costo nuevo esperado.
 
@@ -26,14 +26,12 @@ workflows:
     name: Trámites USA — iOS Release
     max_build_duration: 60
     instance_type: mac_mini_m1
-    integrations:
-      # Nombre de la integración de App Store Connect registrada en Codemagic
-      # con la llave .p8 de Joseph (registrada el 2026-12-16 como «Codemagic»).
-      app_store_connect: Codemagic
     environment:
-      # Grupo de variables de Codemagic que contiene CERTIFICATE_PRIVATE_KEY
-      # (la llave privada del certificado de distribución; vive SOLO en
-      # Codemagic como variable segura, nunca en el repositorio).
+      # Grupo de variables seguras de Codemagic: CERTIFICATE_PRIVATE_KEY
+      # (llave privada del certificado de distribución) y las tres
+      # APP_STORE_CONNECT_* de la llave Admin. Viven SOLO en Codemagic,
+      # nunca en el repositorio. La CLI de Codemagic lee las
+      # APP_STORE_CONNECT_* del entorno automáticamente.
       groups:
         - ios_signing
       vars:
@@ -69,7 +67,10 @@ workflows:
       - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
-        auth: integration
+        # Autenticación con las variables seguras del grupo «ios_signing».
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
         # Sube el paquete a la ficha; NO envía a revisión.
         # El envío a revisión lo aprueba Joseph (su regla de siempre).
         submit_to_app_store: false
