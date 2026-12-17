@@ -51,13 +51,21 @@ function renderHead() {
   $('#lang-es').setAttribute('aria-pressed', String(lang === 'es'));
   $('#lang-en').setAttribute('aria-pressed', String(lang === 'en'));
   const dlg = $('#compartir');
-  dlg.querySelector('h2').textContent = S().compartirTitulo;
-  dlg.querySelector('.compartir-texto').textContent = S().compartirTexto;
-  dlg.querySelector('.btn-ahora-no').textContent = S().compartirAhoraNo;
-  dlg.querySelector('.btn-whats').textContent = S().compartirWhats;
-  dlg.querySelector('.btn-msg').textContent = S().compartirMessenger;
-  dlg.querySelector('.nota-msg').textContent = S().compartirNotaMessenger;
-  dlg.querySelector('.btn-escuchar-compartir').innerHTML = `🔊 ${esc(S().escuchar)}`;
+  // OJO: los botones de la ventanita se buscan por su ID real en index.html
+  // (#compartir-wa / #compartir-msg). Antes se buscaban las clases
+  // .btn-whats / .btn-msg, que NO existen en el HTML: querySelector daba
+  // null y el error tumbaba TODO el arranque (botones de idioma muertos y
+  // vista vacía, síntoma del 2026-12-17 en TestFlight). Por eso también se
+  // asigna con guarda: un desajuste aquí nunca debe matar la app entera.
+  const ponTexto = (sel, txt) => { const el = dlg.querySelector(sel); if (el) el.textContent = txt; };
+  ponTexto('h2', S().compartirTitulo);
+  ponTexto('.compartir-texto', S().compartirTexto);
+  ponTexto('.btn-ahora-no', S().compartirAhoraNo);
+  ponTexto('#compartir-wa', S().compartirWhats);
+  ponTexto('#compartir-msg', S().compartirMessenger);
+  ponTexto('.nota-msg', S().compartirNotaMessenger);
+  const btnEscucharDlg = dlg.querySelector('.btn-escuchar-compartir');
+  if (btnEscucharDlg) btnEscucharDlg.innerHTML = `🔊 ${esc(S().escuchar)}`;
 }
 
 function abrirCompartir() {
@@ -635,8 +643,9 @@ function init() {
   $('#compartir-nativo').addEventListener('click', async () => {
     try { await nativo.compartirNativo({ titulo: 'Trámites USA', texto: S().compartirMensaje }); } catch { /* cancelado */ }
   });
-  document.querySelector('#compartir .btn-escuchar-compartir')
-    .addEventListener('click', () => speak(`${S().compartirTitulo} ${S().compartirTexto}`));
+  const btnEscucharDlg = document.querySelector('#compartir .btn-escuchar-compartir');
+  if (btnEscucharDlg)
+    btnEscucharDlg.addEventListener('click', () => speak(`${S().compartirTitulo} ${S().compartirTexto}`));
   nativo.alCambiarRed((enLinea) => document.body.classList.toggle('offline', !enLinea));
   renderInicio();
   abrirCompartir(); // la ventanita se muestra en CADA apertura, sin candado

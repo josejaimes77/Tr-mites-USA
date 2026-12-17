@@ -31,19 +31,30 @@ export function apiBase() {
 }
 
 async function call(path, { method = 'GET', body } = {}) {
-  const res = await fetch(`${apiBase()}${path}`, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Device-Id': deviceId(),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || `HTTP ${res.status}`);
+  // Timeout corto y obligatorio: hoy el servidor aún no está hospedado
+  // (config.js apunta a localhost) y ninguna llamada de red puede dejar la
+  // interfaz esperando para siempre. Si la red cuelga la petición, a los
+  // 4 segundos se cancela y las funciones de arriba caen a la copia local.
+  const ctrl = new AbortController();
+  const temporizador = setTimeout(() => ctrl.abort(), 4000);
+  try {
+    const res = await fetch(`${apiBase()}${path}`, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Device-Id': deviceId(),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctrl.signal,
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    return res.json();
+  } finally {
+    clearTimeout(temporizador);
   }
-  return res.json();
 }
 
 // ── Copia local (respaldo sin conexión) ─────────────────────────────────
