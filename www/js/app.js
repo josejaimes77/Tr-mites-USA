@@ -211,6 +211,7 @@ function renderTramite(slug) {
     <button class="btn secundario" id="comp-btn">${esc(S().comparadorBoton)}</button>
     <p id="comp-result"></p>
     <h3>${esc(S().paraQue)}</h3><p>${esc(t.paraQue)}</p>
+    ${t.buscador === 'snap' ? buscadorHtml(t.buscador) : ''}
     ${t.especial === 'visa' ? `<div class="aviso">${esc(lang === 'es' ? AVISO_ES : AVISO_EN)}</div>` : ''}
     ${especialHtml(t)}
     <h3>${esc(S().desdeCasa)}</h3><ul>${t.enCasa.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -223,7 +224,7 @@ function renderTramite(slug) {
     <ol class="pasos">${t.pasos.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
     <h3>${esc(S().despuesTitulo)}</h3>${btnEscuchar(t.despues.join(' '))}
     <ol class="pasos">${t.despues.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
-    ${t.buscador ? buscadorHtml(t.buscador) : ''}
+    ${t.buscador && t.buscador !== 'snap' ? buscadorHtml(t.buscador) : ''}
     <h3>${esc(S().avisosTitulo)}</h3>${t.avisos.map((a) => `<div class="alerta">${esc(a)}</div>`).join('')}
     <h3>${esc(S().seguimientoTitulo)}</h3>
     <label class="campo">${esc(S().estadoLabel)}

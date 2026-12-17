@@ -40,7 +40,7 @@ export const SNAP_QA = {
     nota: 'El monto real es el máximo menos el 30% de tu ingreso neto: depende de tus ingresos y lo decide el DSS.',
     enLineaTitulo: 'Tramitar en línea',
     enLineaTexto:
-      'En Carolina del Sur puedes aplicar en línea en el portal oficial de beneficios del DSS (benefitsportal.dss.sc.gov), por correo o fax, o en la oficina de tu condado. Aplicar es gratis.',
+      'Puedes aplicar en línea en el portal oficial de beneficios de tu estado (en Carolina del Sur, el portal del DSS: benefitsportal.dss.sc.gov), por correo o fax, o en la oficina de tu condado. Aplicar es gratis.',
   },
   en: {
     titulo: 'Who can receive food stamps?',
@@ -79,7 +79,7 @@ export const SNAP_QA = {
     nota: 'The real amount is the maximum minus 30% of your net income: it depends on your income and the DSS decides.',
     enLineaTitulo: 'Apply online',
     enLineaTexto:
-      'In South Carolina you can apply online on the official DSS benefits portal (benefitsportal.dss.sc.gov), by mail or fax, or at your county office. Applying is free.',
+      'You can apply online on your state\'s official benefits portal (in South Carolina, the DSS portal: benefitsportal.dss.sc.gov), by mail or fax, or at your county office. Applying is free.',
   },
 };
 
