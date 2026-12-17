@@ -58,6 +58,14 @@ workflows:
         script: |
           npx cap add ios || true
           npx cap sync ios
+          # La Xcode más nueva de Codemagic (27.2) ya no acepta proyectos
+          # marcados para iOS 13.0: la tercera compilación (2026-12-17)
+          # pasó dependencias, Capacitor y firma, y falló solo al compilar
+          # por eso. Se sube el objetivo a iOS 15.0 en los dos proyectos
+          # generados (la app y los Pods) antes de archivar.
+          sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = 13(\.0)?;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' \
+            ios/App/App.xcodeproj/project.pbxproj \
+            ios/App/Pods/Pods.xcodeproj/project.pbxproj
           # Ícono real de la app (sin esto queda el de Capacitor). Viaja en
           # el repo como texto base64 (assets/icon-1024.png.b64) porque la
           # subida a GitHub es de archivos de texto; aquí se reconstruye.
