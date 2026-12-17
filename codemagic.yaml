@@ -66,6 +66,15 @@ workflows:
           sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = 13(\.0)?;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' \
             ios/App/App.xcodeproj/project.pbxproj \
             ios/App/Pods/Pods.xcodeproj/project.pbxproj
+          # La app solo usa el cifrado estándar de iOS (conexiones seguras
+          # HTTPS); no usa cifrado propio. Con esta llave en el Info.plist,
+          # Apple ya no detiene cada compilación pidiendo la información de
+          # cumplimiento de exportación (a la compilación 4 hubo que
+          # responderla a mano en App Store Connect, 2026-12-17).
+          /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" \
+            ios/App/App/Info.plist 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" \
+            ios/App/App/Info.plist
           # Ícono real de la app (sin esto queda el de Capacitor). Viaja en
           # el repo como texto base64 (assets/icon-1024.png.b64) porque la
           # subida a GitHub es de archivos de texto; aquí se reconstruye.
