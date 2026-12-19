@@ -136,3 +136,147 @@ export const TRUMP_QA = {
       'The ACCOUNT can be opened for a qualifying child with Form 4547. The $1,000 DEPOSIT is made by the government only for citizen children born between January 1, 2025 and December 31, 2028. The family may contribute up to $5,000 a year, but contributing is not required to receive the deposit if the child qualifies.',
   },
 };
+
+export const W7_DEPENDIENTES = {
+  es: {
+    titulo: '¿Y si quiero agregar dependientes?',
+    intro: 'Un dependiente es un familiar que reclamas en tu declaración de impuestos. No basta con ser familia: la persona tiene que cumplir las reglas del IRS, y la misma persona no se puede reclamar en dos declaraciones.',
+    puntos: [
+      'Cada persona sin número de Seguro Social que necesite un ITIN lleva su propio Formulario W-7. Los W-7 se mandan junto con la declaración, no por separado, y la persona debe aparecer en esa declaración para un beneficio permitido por el IRS.',
+      'Cada dependiente necesita probar quién es: pasaporte vigente, o documentos de la lista del IRS (originales o copias certificadas por quien los emitió; las copias notariadas no sirven). Si el dependiente vive en EE. UU., también puede tener que probar que vive aquí, por ejemplo con expediente escolar o médico, según la edad.',
+      'Un familiar que vive en México o Canadá sí puede contar en algunos casos: el IRS permite dependientes residentes de México o Canadá. Pueden ser, por ejemplo, padres, abuelos, hermanos o hermanas, sobrinos, tíos o suegros; no necesitan vivir contigo.',
+      'Lo que casi siempre decide es la manutención: tú tienes que pagar más de la mitad de sus gastos del año. Las remesas cuentan; guarda los comprobantes de envío. Por eso un sobrino normalmente no cuenta si lo mantienen sus papás, aunque el parentesco sí esté en la lista.',
+      'También importa cuánto gana esa persona: su ingreso del año debe quedar abajo del límite que pone el IRS para ese año, y nadie más debe reclamarla.',
+      'Si califica, puede haber un crédito por otros dependientes de hasta $500 por persona, pero no es automático ni garantizado: depende de tu declaración completa.',
+      'Antes de presentar, confirma tu caso con un preparador de impuestos o con ayuda legal de bajo costo, sobre todo si es la primera vez que declaras.',
+    ],
+  },
+  en: {
+    titulo: 'What if I want to add dependents?',
+    intro: 'A dependent is a family member you claim on your tax return. Being family is not enough: the person must meet the IRS rules, and the same person cannot be claimed on two returns.',
+    puntos: [
+      'Each person without a Social Security number who needs an ITIN needs their own Form W-7. The W-7 forms are sent with the tax return, not separately, and the person must appear on that return for an IRS-allowed tax benefit.',
+      'Each dependent must prove who they are: a valid passport, or documents from the IRS list (originals or copies certified by the issuer; notarized copies do not work). If the dependent lives in the U.S., they may also have to prove they live here, for example with school or medical records, depending on age.',
+      'A relative who lives in Mexico or Canada can count in some cases: the IRS allows dependents who are residents of Mexico or Canada. They may be, for example, parents, grandparents, brothers or sisters, nieces or nephews, aunts or uncles, or in-laws; they do not need to live with you.',
+      'Support is usually what decides it: you must pay more than half of their expenses for the year. Remittances count; keep the sending receipts. That is why a niece or nephew normally does not count if their parents support them, even though the relationship is on the list.',
+      'How much that person earns also matters: their income for the year must stay below the IRS limit for that year, and nobody else may claim them.',
+      'If they qualify, there may be a credit for other dependents of up to $500 per person, but it is not automatic or guaranteed: it depends on your full return.',
+      'Before filing, confirm your case with a tax preparer or low-cost legal help, especially if this is your first time filing.',
+    ],
+  },
+};
+
+// ── Licencia de manejar según el estado ─────────────────────────────────
+// Fuente: NCSL, «States Offering Driver's Licenses to Immigrants» (lista
+// verificada 2026-12-18): 19 estados + Washington D.C. dan licencia sin
+// importar el estatus migratorio; Puerto Rico también. Carolina del Sur
+// NO está en la lista: el SCDMV pide presencia legal (documentos de
+// identidad/ciudadanía y número de Seguro Social, según sus materiales
+// oficiales). Los documentos exactos y las cuotas varían por estado.
+
+export const LICENCIA_QA = {
+  es: {
+    titulo: '¿Qué estados dan licencia sin importar el estatus?',
+    intro:
+      'Según la NCSL (la conferencia nacional de legislaturas de los estados), 19 estados y Washington D.C. dan licencia de manejar a sus residentes sin importar el estatus migratorio. Puerto Rico también la da. En los demás estados, la oficina de licencias pide prueba de presencia legal.',
+    siTitulo: 'Estados que SÍ la dan:',
+    si: 'California, Colorado, Connecticut, Delaware, Hawái, Illinois, Maryland, Massachusetts, Minnesota, Nevada, Nueva Jersey, Nuevo México, Nueva York, Oregón, Rhode Island, Utah, Vermont, Virginia y Washington, además de Washington D.C. y Puerto Rico.',
+    noTitulo: 'El caso de Carolina del Sur:',
+    no: 'Carolina del Sur NO está en esa lista: el SCDMV pide prueba de identidad y de ciudadanía o presencia legal, y número de Seguro Social. Sin estatus legal, no dan la licencia.',
+    nota: 'En los estados que sí la dan, la licencia es solo para manejar: trae una marca de límites federales («Federal Limits Apply») y no sirve como identificación federal (no es REAL ID). Los documentos exactos varían por estado; lo común es pedir pasaporte o acta de nacimiento de tu país, o la matrícula consular, más comprobantes de que vives en el estado.',
+  },
+  en: {
+    titulo: 'Which states issue a license regardless of status?',
+    intro:
+      'According to NCSL (the National Conference of State Legislatures), 19 states and Washington D.C. issue driver licenses to their residents regardless of immigration status. Puerto Rico does too. In the other states, the licensing office requires proof of lawful presence.',
+    siTitulo: 'States that DO issue it:',
+    si: 'California, Colorado, Connecticut, Delaware, Hawaii, Illinois, Maryland, Massachusetts, Minnesota, Nevada, New Jersey, New Mexico, New York, Oregon, Rhode Island, Utah, Vermont, Virginia and Washington, plus Washington D.C. and Puerto Rico.',
+    noTitulo: 'The South Carolina case:',
+    no: 'South Carolina is NOT on that list: the SCDMV requires proof of identity and of citizenship or lawful presence, plus a Social Security number. Without legal status, they do not issue the license.',
+    nota: 'In the states that do issue it, the license is for driving only: it carries a federal limits mark ("Federal Limits Apply") and does not work as federal identification (it is not a REAL ID). The exact documents vary by state; most commonly they ask for a passport or birth certificate from your country, or a consular ID card, plus proof that you live in the state.',
+  },
+};
+
+// Códigos de los estados (y D.C. y Puerto Rico) que dan licencia sin
+// importar el estatus migratorio, según la lista de la NCSL.
+export const LICENCIA_ESTADOS_SI = [
+  'CA', 'CO', 'CT', 'DE', 'HI', 'IL', 'MD', 'MA', 'MN', 'NV',
+  'NJ', 'NM', 'NY', 'OR', 'RI', 'UT', 'VT', 'VA', 'WA', 'DC', 'PR',
+];
+
+// Los 50 estados + D.C. + Puerto Rico, para reconocer el estado que la
+// persona escribe (nombre en español o inglés, o la abreviatura).
+export const ESTADOS_USA = [
+  { codigo: 'AL', es: 'Alabama', en: 'Alabama' },
+  { codigo: 'AK', es: 'Alaska', en: 'Alaska' },
+  { codigo: 'AZ', es: 'Arizona', en: 'Arizona' },
+  { codigo: 'AR', es: 'Arkansas', en: 'Arkansas' },
+  { codigo: 'CA', es: 'California', en: 'California' },
+  { codigo: 'CO', es: 'Colorado', en: 'Colorado' },
+  { codigo: 'CT', es: 'Connecticut', en: 'Connecticut' },
+  { codigo: 'DE', es: 'Delaware', en: 'Delaware' },
+  { codigo: 'FL', es: 'Florida', en: 'Florida' },
+  { codigo: 'GA', es: 'Georgia', en: 'Georgia' },
+  { codigo: 'HI', es: 'Hawái', en: 'Hawaii' },
+  { codigo: 'ID', es: 'Idaho', en: 'Idaho' },
+  { codigo: 'IL', es: 'Illinois', en: 'Illinois' },
+  { codigo: 'IN', es: 'Indiana', en: 'Indiana' },
+  { codigo: 'IA', es: 'Iowa', en: 'Iowa' },
+  { codigo: 'KS', es: 'Kansas', en: 'Kansas' },
+  { codigo: 'KY', es: 'Kentucky', en: 'Kentucky' },
+  { codigo: 'LA', es: 'Luisiana', en: 'Louisiana' },
+  { codigo: 'ME', es: 'Maine', en: 'Maine' },
+  { codigo: 'MD', es: 'Maryland', en: 'Maryland' },
+  { codigo: 'MA', es: 'Massachusetts', en: 'Massachusetts' },
+  { codigo: 'MI', es: 'Míchigan', en: 'Michigan' },
+  { codigo: 'MN', es: 'Minnesota', en: 'Minnesota' },
+  { codigo: 'MS', es: 'Misisipi', en: 'Mississippi' },
+  { codigo: 'MO', es: 'Misuri', en: 'Missouri' },
+  { codigo: 'MT', es: 'Montana', en: 'Montana' },
+  { codigo: 'NE', es: 'Nebraska', en: 'Nebraska' },
+  { codigo: 'NV', es: 'Nevada', en: 'Nevada' },
+  { codigo: 'NH', es: 'Nuevo Hampshire', en: 'New Hampshire' },
+  { codigo: 'NJ', es: 'Nueva Jersey', en: 'New Jersey' },
+  { codigo: 'NM', es: 'Nuevo México', en: 'New Mexico' },
+  { codigo: 'NY', es: 'Nueva York', en: 'New York' },
+  { codigo: 'NC', es: 'Carolina del Norte', en: 'North Carolina' },
+  { codigo: 'ND', es: 'Dakota del Norte', en: 'North Dakota' },
+  { codigo: 'OH', es: 'Ohio', en: 'Ohio' },
+  { codigo: 'OK', es: 'Oklahoma', en: 'Oklahoma' },
+  { codigo: 'OR', es: 'Oregón', en: 'Oregon' },
+  { codigo: 'PA', es: 'Pensilvania', en: 'Pennsylvania' },
+  { codigo: 'RI', es: 'Rhode Island', en: 'Rhode Island' },
+  { codigo: 'SC', es: 'Carolina del Sur', en: 'South Carolina' },
+  { codigo: 'SD', es: 'Dakota del Sur', en: 'South Dakota' },
+  { codigo: 'TN', es: 'Tennessee', en: 'Tennessee' },
+  { codigo: 'TX', es: 'Texas', en: 'Texas' },
+  { codigo: 'UT', es: 'Utah', en: 'Utah' },
+  { codigo: 'VT', es: 'Vermont', en: 'Vermont' },
+  { codigo: 'VA', es: 'Virginia', en: 'Virginia' },
+  { codigo: 'WA', es: 'Washington', en: 'Washington' },
+  { codigo: 'WV', es: 'Virginia Occidental', en: 'West Virginia' },
+  { codigo: 'WI', es: 'Wisconsin', en: 'Wisconsin' },
+  { codigo: 'WY', es: 'Wyoming', en: 'Wyoming' },
+  { codigo: 'DC', es: 'Washington D.C.', en: 'Washington D.C.' },
+  { codigo: 'PR', es: 'Puerto Rico', en: 'Puerto Rico' },
+];
+
+// Rangos de los primeros 3 dígitos del código postal (ZIP) por estado,
+// para adivinar el estado cuando la persona escribe solo su ZIP.
+export const ZIP_ESTADO = [
+  [5, 5, 'NY'], [6, 9, 'PR'], [10, 27, 'MA'], [28, 29, 'RI'],
+  [30, 38, 'NH'], [39, 49, 'ME'], [50, 59, 'VT'], [60, 69, 'CT'],
+  [70, 89, 'NJ'], [100, 149, 'NY'], [150, 196, 'PA'], [197, 199, 'DE'],
+  [200, 200, 'DC'], [201, 201, 'VA'], [202, 205, 'DC'], [206, 219, 'MD'],
+  [220, 246, 'VA'], [247, 268, 'WV'], [270, 289, 'NC'], [290, 299, 'SC'],
+  [300, 319, 'GA'], [320, 349, 'FL'], [350, 369, 'AL'], [370, 385, 'TN'],
+  [386, 397, 'MS'], [398, 399, 'GA'], [400, 427, 'KY'], [430, 459, 'OH'],
+  [460, 479, 'IN'], [480, 499, 'MI'], [500, 528, 'IA'], [530, 549, 'WI'],
+  [550, 567, 'MN'], [570, 577, 'SD'], [580, 588, 'ND'], [590, 599, 'MT'],
+  [600, 629, 'IL'], [630, 658, 'MO'], [660, 679, 'KS'], [680, 699, 'NE'],
+  [700, 714, 'LA'], [716, 729, 'AR'], [730, 749, 'OK'], [750, 799, 'TX'],
+  [800, 816, 'CO'], [820, 831, 'WY'], [832, 838, 'ID'], [840, 847, 'UT'],
+  [850, 865, 'AZ'], [870, 884, 'NM'], [885, 885, 'TX'], [889, 898, 'NV'],
+  [900, 961, 'CA'], [967, 968, 'HI'], [970, 979, 'OR'], [980, 994, 'WA'],
+  [995, 999, 'AK'],
+];

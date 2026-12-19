@@ -6,7 +6,7 @@
 import { STRINGS, ESTADOS } from './strings.js';
 import { TRAMITES_ES, VISA_SLUGS as VISAS_ES, AVISO_VISAS as AVISO_ES } from './content-es.js';
 import { TRAMITES_EN, VISA_SLUGS as VISAS_EN, AVISO_VISAS as AVISO_EN } from './content-en.js';
-import { SNAP_QA, WIC_QA, TRUMP_QA } from './specials.js';
+import { SNAP_QA, WIC_QA, TRUMP_QA, W7_DEPENDIENTES, LICENCIA_QA, LICENCIA_ESTADOS_SI, ESTADOS_USA, ZIP_ESTADO } from './specials.js';
 import * as api from './api.js';
 import * as nativo from './native.js';
 
@@ -196,6 +196,20 @@ function renderVisas() {
   bindComun();
 }
 
+// ── Sección extra opcional de una guía (ej. permiso temporal en la guía de carros) ──
+// Se pinta después de las secciones principales, con su propio encabezado.
+// Sus documentos son una lista simple (sin checkbox): no se mezclan con el
+// checklist principal de la guía ni con el avance guardado.
+const seccionTemporalHtml = (st) => `
+    <h3>${esc(st.titulo)}</h3>
+    <p>${esc(st.paraQue)}</p>
+    <h3>${esc(S().requisitos)}</h3><ul>${st.requisitos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <h3>${esc(S().documentosJuntar)}</h3><ul>${st.documentos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <h3>${esc(S().pasosGuiados)}</h3>${btnEscuchar(st.pasos.join(' '), `${S().escuchar}: ${st.titulo}`)}
+    <ol class="pasos">${st.pasos.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+    ${st.enlaces ? `<h3>${lang === 'es' ? 'Páginas oficiales' : 'Official pages'}</h3>${st.enlaces.map((d) => `<p><a class="btn secundario" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.nombre)}</a></p>`).join('')}` : ''}
+    <h3>${esc(S().avisosTitulo)}</h3>${st.avisos.map((a) => `<div class="alerta">${esc(a)}</div>`).join('')}`;
+
 // ── Vista: detalle de trámite ───────────────────────────────────────────
 function renderTramite(slug) {
   view = 'tramite'; currentSlug = slug;
@@ -206,12 +220,12 @@ function renderTramite(slug) {
   html += `<div class="panel"><h2>${esc(t.nombre)}</h2>
     <p class="hero-costo">${esc(S().costoOficial)}: ${esc(t.costoOficial)}</p>
     <p class="fuente">${esc(t.costoNota)} ${esc(S().confirmaPrecio)}</p>
-    <h3>${esc(S().comparadorTitulo)}</h3><p>${esc(S().comparadorTexto)}</p>
+    ${t.costoNumero == null ? '' : `<h3>${esc(S().comparadorTitulo)}</h3><p>${esc(S().comparadorTexto)}</p>
     <label class="campo">${esc(S().comparadorMonto)}<input type="number" id="comp-monto" min="0" step="1"></label>
     <button class="btn secundario" id="comp-btn">${esc(S().comparadorBoton)}</button>
-    <p id="comp-result"></p>
+    <p id="comp-result"></p>`}
     <h3>${esc(S().paraQue)}</h3><p>${esc(t.paraQue)}</p>
-    ${t.buscador === 'snap' ? buscadorHtml(t.buscador) : ''}
+    ${t.buscador === 'snap' || t.buscadorArriba ? buscadorHtml(t.buscador) : ''}
     ${t.especial === 'visa' ? `<div class="aviso">${esc(lang === 'es' ? AVISO_ES : AVISO_EN)}</div>` : ''}
     ${especialHtml(t)}
     <h3>${esc(S().desdeCasa)}</h3><ul>${t.enCasa.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -224,8 +238,9 @@ function renderTramite(slug) {
     <ol class="pasos">${t.pasos.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
     <h3>${esc(S().despuesTitulo)}</h3>${btnEscuchar(t.despues.join(' '))}
     <ol class="pasos">${t.despues.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
-    ${t.buscador && t.buscador !== 'snap' ? buscadorHtml(t.buscador) : ''}
+    ${t.buscador && t.buscador !== 'snap' && !t.buscadorArriba ? buscadorHtml(t.buscador) : ''}
     <h3>${esc(S().avisosTitulo)}</h3>${t.avisos.map((a) => `<div class="alerta">${esc(a)}</div>`).join('')}
+    ${t.seccionTemporal ? seccionTemporalHtml(t.seccionTemporal) : ''}
     <h3>${esc(S().seguimientoTitulo)}</h3>
     <label class="campo">${esc(S().estadoLabel)}
       <select id="seg-estado">${Object.entries(ESTADOS[lang]).map(([k, v]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
@@ -262,9 +277,22 @@ function especialHtml(t) {
       <p><strong>${lang === 'es' ? 'No pueden:' : 'Who cannot:'}</strong></p><ul>${q.no.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <h3>${esc(q.queDaTitulo)}</h3><p>${esc(q.queDa)}</p>`;
   }
+  if (t.especial === 'w7') {
+    const q = W7_DEPENDIENTES[lang];
+    return `<h3>${esc(q.titulo)}</h3>${btnEscuchar([q.intro, ...q.puntos].join(' '))}
+      <p>${esc(q.intro)}</p><ul>${q.puntos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  }
   if (t.especial === 'trump') {
     const q = TRUMP_QA[lang];
     return `<div class="aviso"><strong>${esc(q.titulo)}</strong><p>${esc(q.texto)}</p></div>`;
+  }
+  if (t.especial === 'licencia') {
+    const q = LICENCIA_QA[lang];
+    return `<h3>${esc(q.titulo)}</h3>${btnEscuchar([q.intro, q.si, q.no, q.nota].join(' '))}
+      <p>${esc(q.intro)}</p>
+      <p><strong>${esc(q.siTitulo)}</strong></p><p>${esc(q.si)}</p>
+      <p><strong>${esc(q.noTitulo)}</strong></p><p>${esc(q.no)}</p>
+      <p class="fuente">${esc(q.nota)}</p>`;
   }
   return '';
 }
@@ -274,6 +302,7 @@ function buscadorHtml(tipo) {
     consulado: lang === 'es' ? '¿Qué consulado me toca?' : 'Which consulate is mine?',
     snap: lang === 'es' ? 'Oficina de estampillas (DSS) cerca de ti' : 'SNAP office (DSS) near you',
     wic: lang === 'es' ? 'Clínica WIC cerca de ti' : 'WIC clinic near you',
+    licencia: lang === 'es' ? '¿Tu estado da licencia sin importar tu estatus?' : 'Does your state issue a license regardless of status?',
   };
   return `<h3>${esc(titulos[tipo])}</h3>
     <p class="fuente">${lang === 'es' ? 'Escribe solo tu ciudad y estado, o tu código postal. Nunca te pedimos tu dirección exacta.' : 'Type only your city and state, or your ZIP code. We never ask for your exact address.'}</p>
@@ -282,6 +311,55 @@ function buscadorHtml(tipo) {
     ${tipo === 'consulado' ? `<p><button class="btn secundario" id="busca-ubicacion">${lang === 'es' ? 'Usar ubicación de mi teléfono' : 'Use my phone location'}</button></p>` : ''}
     <p><button class="btn" id="busca-btn" data-tipo="${tipo}">${lang === 'es' ? 'Buscar' : 'Search'}</button></p>
     <div id="busca-result"></div>`;
+}
+
+// ── Buscador de licencia: se resuelve EN el aparato, sin servidor ──────
+// La persona escribe su ciudad y estado, o su código postal, y la app le
+// dice si su estado da licencia sin importar el estatus migratorio,
+// según la lista de la NCSL guardada en specials.js.
+const sinAcentos = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+function estadoDesdeTexto(texto) {
+  const limpio = sinAcentos(texto).trim();
+  if (!limpio) return null;
+  const zip = limpio.match(/\b(\d{5})\b/);
+  if (zip) {
+    const pref = Number(zip[1].slice(0, 3));
+    const fila = ZIP_ESTADO.find(([a, b]) => pref >= a && pref <= b);
+    if (fila) return ESTADOS_USA.find((e) => e.codigo === fila[2]) || null;
+  }
+  const exacto = ESTADOS_USA.find((e) =>
+    limpio === e.codigo.toLowerCase() || limpio === sinAcentos(e.es) || limpio === sinAcentos(e.en));
+  if (exacto) return exacto;
+  // «Ciudad, SC»: la abreviatura suele ir al final, tras la coma.
+  const ultimoTramo = limpio.split(',').pop().trim().split(/\s+/).filter(Boolean);
+  const ultimo = ultimoTramo[ultimoTramo.length - 1];
+  if (ultimo && ultimo.length === 2) {
+    const porCodigo = ESTADOS_USA.find((e) => e.codigo.toLowerCase() === ultimo);
+    if (porCodigo) return porCodigo;
+  }
+  return ESTADOS_USA.find((e) =>
+    limpio.includes(sinAcentos(e.es)) || limpio.includes(sinAcentos(e.en))) || null;
+}
+
+function resultadoLicencia(texto) {
+  const e = estadoDesdeTexto(texto);
+  if (!e) {
+    return `<div class="aviso">${lang === 'es'
+      ? 'No reconocí tu estado. Escribe el nombre de tu estado (por ejemplo «Carolina del Sur») o tu código postal de 5 números.'
+      : 'I did not recognize your state. Type your state name (for example "South Carolina") or your 5-digit ZIP code.'}</div>`;
+  }
+  const nombre = lang === 'es' ? e.es : e.en;
+  if (LICENCIA_ESTADOS_SI.includes(e.codigo)) {
+    return `<div class="aviso"><strong>${esc(nombre)}: ${lang === 'es' ? 'SÍ da licencia sin importar tu estatus migratorio.' : 'YES — it issues a driver license regardless of immigration status.'}</strong>
+      <p>${lang === 'es'
+        ? 'Te van a pedir prueba de identidad (pasaporte de tu país, acta de nacimiento o matrícula consular) y prueba de que vives en el estado. Debes pasar los exámenes de la vista, escrito y de manejo, y pagar la cuota de tu estado. La licencia es solo para manejar: no es REAL ID ni sirve como identificación federal.'
+        : 'You will be asked for proof of identity (a passport from your country, a birth certificate or a consular ID card) and proof that you live in the state. You must pass the vision, written and road tests, and pay your state fee. The license is for driving only: it is not a REAL ID and does not work as federal identification.'}</p></div>`;
+  }
+  return `<div class="alerta"><strong>${esc(nombre)}: ${lang === 'es' ? 'NO da licencia sin prueba de presencia legal.' : 'does NOT issue a license without proof of lawful presence.'}</strong>
+    <p>${lang === 'es'
+      ? 'En este estado la oficina de licencias pide documentos que prueben un estatus migratorio en regla. Carolina del Sur es uno de estos estados. Abajo está la lista de los estados que sí la dan.'
+      : 'In this state the licensing office requires documents proving lawful immigration status. South Carolina is one of these states. Below is the list of states that do issue it.'}</p></div>`;
 }
 
 function cierreHtml(t) {
@@ -504,7 +582,7 @@ function bindInicio() {
         letterResult = res.explanation || res;
         renderRevisar();
       } catch (e) {
-        estado.textContent = e.message || String(e);
+        estado.textContent = (e.message && /^(Primero|First)/.test(e.message)) ? e.message : mensajeSimple('Por ahora no pude leer tu carta desde la app. Revisa tu conexión e inténtalo de nuevo en un rato. Tu foto no se guardó.', 'I could not read your letter from the app right now. Check your connection and try again in a bit. Your photo was not saved.');
       }
     });
     $('#buscar-ayuda').addEventListener('click', async () => {
@@ -517,10 +595,40 @@ function bindInicio() {
         const res = await api.findHelp({ place, topic, lang });
         out.innerHTML = resultadoBuscador(res);
       } catch (e) {
-        out.innerHTML = `<div class="aviso">${esc(e.message || String(e))}</div>`;
+        out.innerHTML = `<div class="aviso">${esc(mensajeSimple('Por ahora no pude buscar ayuda desde la app. Revisa tu conexión e inténtalo de nuevo en un rato.', 'I could not search for help from the app right now. Check your connection and try again in a bit.'))}</div>`;
       }
     });
   }
+}
+
+
+// Nunca mostrar errores técnicos (ej. «Load failed») a la persona.
+// Si el servidor no responde, decirlo en palabras simples y dar la
+// ruta oficial que sí funciona sin esta app.
+function mensajeBuscador(tipo) {
+  const rutas = {
+    snap: {
+      es: ['Por ahora no pude buscar tu oficina desde la app. No es tu culpa y tu información no se perdió.', 'Puedes encontrar la oficina y la aplicación oficial de tu estado en la página del USDA:', 'Buscar mi oficina de estampillas (USDA)'],
+      en: ['I could not look up your office from the app right now. It is not your fault and nothing was lost.', 'You can find your state office and official application on the USDA page:', 'Find my SNAP office (USDA)'],
+      url: 'https://www.fna.usda.gov/snap/applicant-participant',
+    },
+    wic: {
+      es: ['Por ahora no pude buscar tu clínica WIC desde la app. No es tu culpa y tu información no se perdió.', 'Puedes encontrar la agencia WIC de tu zona en la página oficial del USDA:', 'Buscar WIC cerca de mí (USDA)'],
+      en: ['I could not look up your WIC clinic from the app right now. It is not your fault and nothing was lost.', 'You can find the WIC agency in your area on the official USDA page:', 'Find WIC near me (USDA)'],
+      url: 'https://www.fna.usda.gov/wic/apply',
+    },
+    consulado: {
+      es: ['Por ahora no pude buscar tu consulado desde la app. No es tu culpa y tu información no se perdió.', 'Tu cita es gratis en MiConsulado, en citas.sre.gob.mx o al 1-424-309-0009. Ahí te dicen qué consulado te toca según tu código postal:', 'Sacar mi cita gratis (MiConsulado)'],
+      en: ['I could not look up your consulate from the app right now. It is not your fault and nothing was lost.', 'Your appointment is free through MiConsulado, at citas.sre.gob.mx or 1-424-309-0009. They will tell you which consulate is yours by ZIP code:', 'Book my free appointment (MiConsulado)'],
+      url: 'https://citas.sre.gob.mx',
+    },
+  };
+  const r = rutas[tipo] || rutas.snap;
+  const [a, b, c] = r[lang];
+  return `<div class="aviso"><p>${esc(a)}</p><p>${esc(b)}</p><p><a class="btn secundario" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(c)}</a></p></div>`;
+}
+function mensajeSimple(es, en) {
+  return lang === 'es' ? es : en;
 }
 
 function resultadoBuscador(res) {
@@ -569,7 +677,8 @@ function bindTramite(t, p) {
     $('#seg-estado-msg').textContent = S().avanceGuardado;
     nativo.vibrar();
   });
-  $('#comp-btn').addEventListener('click', () => {
+  const compBtn = $('#comp-btn');
+  if (compBtn) compBtn.addEventListener('click', () => {
     const monto = Number($('#comp-monto').value || 0);
     const dif = monto - t.costoNumero;
     $('#comp-result').innerHTML = dif > 0
@@ -582,14 +691,19 @@ function bindTramite(t, p) {
       const place = $('#busca-place').value.trim();
       if (place) localStorage.setItem(ZONA_KEY, place);
       const out = $('#busca-result');
+      const tipo = buscaBtn.dataset.tipo;
+      if (tipo === 'licencia') {
+        // Se resuelve en el aparato con la lista guardada: no ocupa servidor.
+        out.innerHTML = resultadoLicencia(place);
+        return;
+      }
       out.innerHTML = `<p class="fuente">${lang === 'es' ? 'Buscando…' : 'Searching…'}</p>`;
       try {
-        const tipo = buscaBtn.dataset.tipo;
         const fn = tipo === 'consulado' ? api.findConsulate : tipo === 'snap' ? api.findSnapOffice : api.findWicClinic;
         const res = await fn({ place, lang });
         out.innerHTML = resultadoBuscador(res);
       } catch (e) {
-        out.innerHTML = `<div class="aviso">${esc(e.message || String(e))}</div>`;
+        out.innerHTML = mensajeBuscador(tipo);
       }
     });
     const ubi = $('#busca-ubicacion');
@@ -603,7 +717,7 @@ function bindTramite(t, p) {
             lon: Math.round(pos.coords.longitude * 100) / 100, lang,
           });
           out.innerHTML = resultadoBuscador(res);
-        } catch (e) { out.innerHTML = `<div class="aviso">${esc(e.message || String(e))}</div>`; }
+        } catch (e) { out.innerHTML = mensajeBuscador('consulado'); }
       });
     });
   }
